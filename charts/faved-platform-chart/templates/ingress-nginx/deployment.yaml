@@ -7,7 +7,6 @@ spec:
 
 
 
-
 ---
 
 apiVersion: apps/v1
@@ -41,34 +40,34 @@ spec:
             - --ingress-class={{ .Values.ingressClass.name | default "nginx" }} 
             - --publish-service=$(POD_NAMESPACE)/{{ .Release.Name }}-nginx-ingress 
             - --configmap=$(POD_NAMESPACE)/{{ .Release.Name }}-nginx-config
-        env:                               
-            - name: POD_NAME                 
-              valueFrom:                     
-                fieldRef:
-                  fieldPath: metadata.name   
-            - name: POD_NAMESPACE            
-              valueFrom:
-                fieldRef:
-                  fieldPath: metadata.namespace 
-        ports:
-          - name: http
-            containerPort: 80
-            protocol: TCP
+          env:                               
+              - name: POD_NAME                 
+                valueFrom:                     
+                  fieldRef:
+                    fieldPath: metadata.name   
+              - name: POD_NAMESPACE            
+                valueFrom:
+                  fieldRef:
+                    fieldPath: metadata.namespace 
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
 
-          - name: https
-            containerPort: 443
-            protocol: TCP
+            - name: https
+              containerPort: 443
+              protocol: TCP
 
-          - name: healthz
-            containerPort: 10254
-            protocol: TCP
+            - name: healthz
+              containerPort: 10254
+              protocol: TCP
 
-        livenessProbe:
-          httpGet:
-            path: /Healthz
-            port: 10254
-            scheme: HTTP
-          initialDelaySeconds: 10
-          periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 10254
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
             
 

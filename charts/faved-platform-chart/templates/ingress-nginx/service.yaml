@@ -5,7 +5,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   labels:
     app: nginx-ingress
-    Release: {{ .Release.Name }}
+    release: {{ .Release.Name }}
   annotations:
     service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
 
@@ -17,10 +17,10 @@ spec:
     port: 80
     targetPort: http
     protocol: TCP
-   - name: https
-     port: 443
+  - name: https
+    port: 443
     targetPort: https
-    protocal: TCP
-   selector:                                  
-     app: nginx-ingress                       
-     release: {{ .Release.Name }}
+    protocol: TCP
+  selector:                                  
+    app: nginx-ingress                       
+    release: {{ .Release.Name }}

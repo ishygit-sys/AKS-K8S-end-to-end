@@ -18,9 +18,11 @@ rules:
   - apiGroups: [""]
     resources: ["services"]
     verbs: ["get", "list", "watch"]
+
   - apiGroups: ["networking.k8s.io"]
     resources: ["ingresses", "ingressclasses"]
     verbs: ["get", "list", "watch"]
+
   - apiGroups: ["discovery.k8s.io"]
     resources: ["endpointslices"]
     verbs: ["get", "list", "watch"]
@@ -38,25 +40,24 @@ rules:
     verbs: ["create", "patch"]
 
 
-
 --- 
 
 
-  apiVersion: rbac.authorization.k8s.io/v1
-  kind: ClusterRoleBinding
-  metadata:
-    name: {{ .Release.Name }}-nginx-ingress    
-    labels:
-      app: nginx-ingress
-      release: {{ .Release.Name }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ .Release.Name }}-nginx-ingress    
+  labels:
+    app: nginx-ingress
+    release: {{ .Release.Name }}
 
-  roleRef:
-    apiGroup: rbac.authorization.k8s.io
-    kind: ClusterRole
-    name: {{ .Release.Name }}-nginx-ingress 
-  subjects: 
-    - kind: ServiceAccount                     
-      name: {{ .Release.Name }}-nginx-ingress  
-      namespace: {{ .Release.Namespace }} 
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ .Release.Name }}-nginx-ingress 
+subjects: 
+  - kind: ServiceAccount                     
+    name: {{ .Release.Name }}-nginx-ingress  
+    namespace: {{ .Release.Namespace }} 
     
     

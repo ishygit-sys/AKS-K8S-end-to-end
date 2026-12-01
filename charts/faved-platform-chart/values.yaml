@@ -9,3 +9,4 @@ ingressClass:
 
 service:
   type: LoadBalancer
+  loadBalancerIP: "<your-static-IP>"
