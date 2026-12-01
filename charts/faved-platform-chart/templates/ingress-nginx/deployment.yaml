@@ -18,3 +18,52 @@ metadata:
   labels:
     app: nginx-ingress
     release: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: nginx-ingress
+      release: {{ .Release.Name }}
+  template:
+    metadata
+      labels:
+          app: nginx-ingress
+        release: {{ .Release.Name }}
+    spec:
+      serviceAccountName: {{ .Release.Name }}-nginx-ingress
+      containers:
+        - name: nginx-ingress-controller 
+          image: "{{ .Values.image.repository | default "registry.k8s.io/ingress-nginx/controller" }}:{{ .Values.image.tag | default "v1.11.3" }}"
+          args:                              
+            - /nginx-ingress-controller      
+            - --election-id={{ .Release.Name }}-ingress-controller-leader 
+            - --controller-class=k8s.io/ingress-nginx 
+            - --ingress-class={{ .Values.ingressClass.name | default "nginx" }} 
+            - --publish-service=$(POD_NAMESPACE)/{{ .Release.Name }}-nginx-ingress 
+        env:                               
+            - name: POD_NAME                 
+              valueFrom:                     
+                fieldRef:
+                  fieldPath: metadata.name   
+            - name: POD_NAMESPACE            
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace 
+        ports:
+          - name: http
+            containerPort: 80
+            protocal: TCP
+
+          - name: https
+            containerPort: 443
+            protocal: TCP
+
+        livenessProbe:
+          httpGet:
+            path: /Healthz
+            port: 10254
+            scheme: HTTP
+          initialDelaySeconds: 10
+          periodSeconds: 10
+            
+
