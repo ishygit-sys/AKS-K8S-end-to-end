@@ -16,9 +16,9 @@ spec:
   - name: http
     port: 80
     targetPort: http
-    protocal: TCP
+    protocol: TCP
    - name: https
-    port: 443
+     port: 443
     targetPort: https
     protocal: TCP
    selector:                                  
