@@ -1,0 +1,18 @@
+provider "azurerm" {
+  features {}
+  subscription_id = var.subscription_id
+}
+
+
+terraform {
+  backend "azurerm" {
+    resource_group_name  = "rg-tfstate-nm"
+    storage_account_name = "sttfstatenm2026"
+    container_name       = "tfstate"
+    key                  = "faved-aks/infra.tfstate"
+
+  }
+}
+
+
+

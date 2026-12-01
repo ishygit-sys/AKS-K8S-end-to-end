@@ -1,0 +1,56 @@
+resource "azurerm_role_assignment" "aks_network_contributor" {
+  scope                = var.private_subnet_id
+  role_definition_name = "Network Contributor"
+  principal_id         = azurerm_user_assigned_identity.user_identity.principal_id
+}
+
+
+
+
+resource "azurerm_user_assigned_identity" "user_identity" {
+  location            = var.resource_group_infra_location
+  name                = "user-identity"
+  resource_group_name = var.resource_group_infra_name
+}
+
+
+
+
+resource "azurerm_kubernetes_cluster" "aks-k8s-cluster" {
+  name                = "aks-k8s-cluster"
+  location            = var.resource_group_infra_location
+  resource_group_name = var.resource_group_infra_name
+  dns_prefix          = "faved-aks-nm"
+
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.user_identity.id]
+
+  }
+
+  default_node_pool {
+    name           = "default"
+    node_count     = 1
+    vm_size        = "Standard_D2s_v3"
+    vnet_subnet_id = var.private_subnet_id
+  }
+
+
+
+  network_profile {
+    network_plugin    = "azure"
+    load_balancer_sku = "standard"
+    outbound_type     = "userAssignedNATGateway"
+  }
+
+  node_provisioning_profile {
+    mode = "Manual"
+  }
+
+  depends_on = [
+    azurerm_role_assignment.aks_network_contributor
+  ]
+
+
+}
