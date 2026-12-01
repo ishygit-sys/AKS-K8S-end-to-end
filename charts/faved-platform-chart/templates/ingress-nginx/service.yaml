@@ -1,8 +1,26 @@
-apiVersion1: V1
-kind: ServiceAccount
+apiVersion: v1
+kind: Service
 metadata:
   name: {{ .Release.Name }}-nginx-ingress
   namespace: {{ .Release.Namespace }}
   labels:
     app: nginx-ingress
     Release: {{ .Release.Name }}
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
+
+spec:
+  type: {{ .Values.service.type | default "LoadBalancer" }}
+  externalTrafficPolicy: Local 
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+    protocal: TCP
+   - name: https
+    port: 443
+    targetPort: https
+    protocal: TCP
+   selector:                                  
+     app: nginx-ingress                       
+     release: {{ .Release.Name }}

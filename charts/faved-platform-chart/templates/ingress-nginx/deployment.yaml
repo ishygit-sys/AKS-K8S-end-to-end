@@ -1,5 +1,5 @@
 apiVersion: networking.k8s.io/v1
-Kind: IngressClass
+kind: IngressClass
 metadata: 
   name: name: {{ .Values.ingressClass.name | default "nginx" }}
 spec:
@@ -40,6 +40,7 @@ spec:
             - --controller-class=k8s.io/ingress-nginx 
             - --ingress-class={{ .Values.ingressClass.name | default "nginx" }} 
             - --publish-service=$(POD_NAMESPACE)/{{ .Release.Name }}-nginx-ingress 
+            - --configmap=$(POD_NAMESPACE)/{{ .Release.Name }}-nginx-config
         env:                               
             - name: POD_NAME                 
               valueFrom:                     
