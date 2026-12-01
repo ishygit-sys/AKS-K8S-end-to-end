@@ -25,3 +25,27 @@ rules:
   - apiGroups: [""]
     resources: ["events"]                   
     verbs: ["create", "patch"]  
+
+
+
+  --- 
+
+
+  apiVersion: rbac.authorization.k8s.io/v1
+  Kind: ClusterRoleBind
+  metadata:
+    name: {{ .Release.Name }}-nginx-ingress    
+    labels:
+      app: nginx-ingress
+      release: {{ .Release.Name }}
+
+  roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    Kind: ClusterRole
+    name: {{ .Release.Name }}-nginx-ingress 
+  subjects: 
+    - kind: ServiceAccount                     
+    name: {{ .Release.Name }}-nginx-ingress  
+    namespace: {{ .Release.Namespace }} 
+    
+    
