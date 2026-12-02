@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-app
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: nm-app
+    release: {{ .Release.Name }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nm-app
+      release: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: nm-app
+        release: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: nm-app
+          image: "{{ .Values.app.image.repository }}:{{ .Values.app.image.tag }}"
+          imagePullPolicy: {{ .Values.app.image.pullPolicy | default "IfNotPresent" }}
+          ports:
+           - containerPort: {{ .Values.app.port }}
+

@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: IngressClass
 metadata: 
-  name: {{ .Values.ingressClass.name | default "nginx" }}
+  name: {{ .Values.ingressNginx.ingressClass.name | default "nginx" }}
 spec:
   controller: k8s.io/ingress-nginx
 
@@ -18,7 +18,7 @@ metadata:
     app: nginx-ingress
     release: {{ .Release.Name }}
 spec:
-  replicas: {{ .Values.replicaCount | default 1 }}
+  replicas: {{ .Values.ingressNginx.replicaCount | default 1 }}
   selector:
     matchLabels:
       app: nginx-ingress
@@ -32,12 +32,13 @@ spec:
       serviceAccountName: {{ .Release.Name }}-nginx-ingress
       containers:
         - name: nginx-ingress-controller 
-          image: "{{ .Values.image.repository | default "registry.k8s.io/ingress-nginx/controller" }}:{{ .Values.image.tag | default "v1.11.3" }}"
+          image: "{{ .Values.ingressNginx.image.repository }}:{{ .Values.ingressNginx.image.tag }}"
+
           args:                              
             - /nginx-ingress-controller      
             - --election-id={{ .Release.Name }}-ingress-controller-leader 
             - --controller-class=k8s.io/ingress-nginx 
-            - --ingress-class={{ .Values.ingressClass.name | default "nginx" }} 
+            - --ingress-class={{ .Values.ingressNginx.ingressClass.name | default "nginx" }}
             - --publish-service=$(POD_NAMESPACE)/{{ .Release.Name }}-nginx-ingress 
             - --configmap=$(POD_NAMESPACE)/{{ .Release.Name }}-nginx-config
           env:                               

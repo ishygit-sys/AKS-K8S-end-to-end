@@ -1,12 +1,18 @@
-replicaCount: 1
+ingressNginx:
+  replicaCount: 1
+  image:
+    repository: registry.k8s.io/ingress-nginx/controller
+    tag: v1.11.3
+  ingressClass:
+    name: nginx
+  service:
+    type: LoadBalancer
 
-image:
-  repository: registry.k8s.io/ingress-nginx/controller
-  tag: v1.11.3
-
-ingressClass:
-  name: nginx
-
-service:
-  type: LoadBalancer
-  loadBalancerIP: "<your-static-IP>"
+app:
+  replicaCount: 1
+  image:
+    repository: "acrfavednm2026.azurecr.io/faved"
+    tag: "f6"
+    pullPolicy: IfNotPresent
+  port: 8080
+  host: "nm.ishaaqia.co.uk"

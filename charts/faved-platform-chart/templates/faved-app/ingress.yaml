@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nm-app-ingress
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-cloudflare" 
+spec:
+  ingressClassName: nginx                               
+  tls:
+    - hosts:
+        - nm.ishaaqia.co.uk
+      secretName: nm-app-tls
+  rules:
+    - host: nm.ishaaqia.co.uk                                
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nm-app-svc
+                port:
+                  number: 80

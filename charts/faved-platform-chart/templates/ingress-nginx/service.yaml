@@ -10,7 +10,7 @@ metadata:
     service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: /healthz
 
 spec:
-  type: {{ .Values.service.type | default "LoadBalancer" }}
+  type: {{ .Values.ingressNginx.service.type | default "LoadBalancer" }}
   externalTrafficPolicy: Local 
   ports:
   - name: http
