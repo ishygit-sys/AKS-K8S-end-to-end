@@ -1,6 +1,6 @@
 resource "azurerm_resource_group" "resource_group_infra" {
   name     = "rg-tfstate-infra"
-  location = "uksouth"
+  location = "northeurope"
 
 }
 

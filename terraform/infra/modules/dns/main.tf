@@ -14,7 +14,7 @@ resource "azurerm_user_assigned_identity" "dns_identity" {
 resource "azurerm_role_assignment" "dns_zone_contributor" {
   scope                = azurerm_dns_zone.dns_zone.id
   role_definition_name = "DNS Zone Contributor"
-  principal_id         = azurerm_user_assigned_identity.dns_identity.id
+  principal_id         = azurerm_user_assigned_identity.dns_identity.principal_id
 }
 
 

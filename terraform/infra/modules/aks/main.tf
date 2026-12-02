@@ -31,8 +31,8 @@ resource "azurerm_kubernetes_cluster" "aks-k8s-cluster" {
 
   default_node_pool {
     name           = "default"
+    vm_size        = "Standard_EC2as_v5"
     node_count     = 1
-    vm_size        = "Standard_D2s_v3"
     vnet_subnet_id = var.private_subnet_id
   }
 
@@ -42,6 +42,9 @@ resource "azurerm_kubernetes_cluster" "aks-k8s-cluster" {
     network_plugin    = "azure"
     load_balancer_sku = "standard"
     outbound_type     = "userAssignedNATGateway"
+
+    service_cidr   = "10.96.0.0/12"
+    dns_service_ip = "10.96.0.10"
   }
 
   node_provisioning_profile {
@@ -50,6 +53,7 @@ resource "azurerm_kubernetes_cluster" "aks-k8s-cluster" {
 
   depends_on = [
     azurerm_role_assignment.aks_network_contributor
+
   ]
 
 
