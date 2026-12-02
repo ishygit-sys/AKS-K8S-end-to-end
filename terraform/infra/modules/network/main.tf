@@ -67,6 +67,17 @@ resource "azurerm_network_security_group" "security_group" {
   location            = var.resource_group_infra_location
   resource_group_name = var.resource_group_infra_name
 
+  security_rule {
+    name                       = "AllowHTTPAndHTTPS"
+    priority                   = 100
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_ranges    = ["80", "443"]
+    source_address_prefix      = "Internet"
+    destination_address_prefix = "*"
+  }
 
 }
 
