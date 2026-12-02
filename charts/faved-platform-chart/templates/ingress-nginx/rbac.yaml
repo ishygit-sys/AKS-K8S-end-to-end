@@ -8,8 +8,8 @@ metadata:
 
 rules:                                       
   - apiGroups: [""]
-    resources: ["configmaps", "endpoints", "nodes", "pods", "secrets"]
-    verbs: ["list", "watch"]
+    resources: ["configmaps", "endpoints", "nodes", "pods", "secrets", "namespaces"]
+    verbs: ["list", "get", "watch"]
 
   - apiGroups: [""]
     resources: ["nodes"]
