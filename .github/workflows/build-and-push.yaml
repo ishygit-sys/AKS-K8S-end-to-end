@@ -39,7 +39,7 @@ jobs:
           docker build $ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG .
 
       - name: Trivy Scan
-        uses: aquasecurity/trivy-action@<PINNED_SHA_HERE>
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
           image-ref: 'acrfavednm2026.azurecr.io/faved:${{ github.sha }}'
           format: 'table'
