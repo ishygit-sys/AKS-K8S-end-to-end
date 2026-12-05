@@ -21,6 +21,13 @@ resource "azurerm_role_assignment" "bootstrap_role_assignment" {
   skip_service_principal_aad_check = true
 }
 
+resource "azurerm_role_assignment" "Storage_read_role" {
+  scope                            = azurerm_storage_account.storage_account.id
+  role_definition_name             = "Storage Blob Data Contributor"
+  principal_id                     = azurerm_user_assigned_identity.bootstrap_identity.principal_id
+  skip_service_principal_aad_check = true
+}
+
 module "acr" {
   source                        = "./modules/acr"
   resource_group_infra_location = azurerm_resource_group.resource_group.location
