@@ -3,3 +3,5 @@ variable "subscription_id" {
   default = "c0964111-f1f4-4203-89f3-c928cf6ec642"
 
 }
+
+

@@ -22,16 +22,6 @@ module "aks" {
 
 }
 
-
-module "acr" {
-  source                        = "./modules/acr"
-  resource_group_infra_location = azurerm_resource_group.resource_group_infra.location
-  resource_group_infra_name     = azurerm_resource_group.resource_group_infra.name
-  Kubelet_object_id             = module.aks.kubelet_object_id
-
-}
-
-
 module "dns" {
   source                        = "./modules/dns"
   resource_group_infra_location = azurerm_resource_group.resource_group_infra.location

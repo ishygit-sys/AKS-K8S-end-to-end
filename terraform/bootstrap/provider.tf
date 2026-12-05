@@ -27,3 +27,5 @@ resource "azurerm_storage_container" "storage_container" {
   container_access_type = "private"
 
 }
+
+

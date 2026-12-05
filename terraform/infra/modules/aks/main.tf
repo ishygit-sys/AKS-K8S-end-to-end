@@ -16,7 +16,7 @@ resource "azurerm_user_assigned_identity" "user_identity" {
 
 
 
-resource "azurerm_kubernetes_cluster" "aks-k8s-cluster" {
+resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
   name                = "aks-k8s-cluster"
   location            = var.resource_group_infra_location
   resource_group_name = var.resource_group_infra_name
@@ -34,8 +34,14 @@ resource "azurerm_kubernetes_cluster" "aks-k8s-cluster" {
     vm_size        = "Standard_EC2as_v5"
     node_count     = 1
     vnet_subnet_id = var.private_subnet_id
+
   }
 
+  kubelet_identity {
+    user_assigned_identity_id = azurerm_user_assigned_identity.user_identity.id
+    client_id                 = azurerm_user_assigned_identity.user_identity.client_id
+    object_id                 = azurerm_user_assigned_identity.user_identity.object_id
+  }
 
 
   network_profile {
