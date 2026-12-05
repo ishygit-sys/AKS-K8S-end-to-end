@@ -18,3 +18,9 @@ variable "nat_gateway_id" {
   type = string
 
 }
+
+
+variable "acr_id" {
+  type        = string
+  description = "The resource ID of the Azure Container Registry"
+}

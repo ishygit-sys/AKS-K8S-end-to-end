@@ -13,6 +13,20 @@ resource "azurerm_user_assigned_identity" "user_identity" {
   resource_group_name = var.resource_group_infra_name
 }
 
+resource "azurerm_role_assignment" "kubelet_role" {
+  scope                = azurerm_user_assigned_identity.user_identity.id
+  role_definition_name = "Managed Identity Operator"
+  principal_id         = azurerm_user_assigned_identity.user_identity.principal_id
+
+}
+
+
+resource "azurerm_role_assignment" "aks_acr_pull" {
+  scope                = var.acr_id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_user_assigned_identity.user_identity.principal_id
+}
+
 
 
 
@@ -40,7 +54,7 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
   kubelet_identity {
     user_assigned_identity_id = azurerm_user_assigned_identity.user_identity.id
     client_id                 = azurerm_user_assigned_identity.user_identity.client_id
-    object_id                 = azurerm_user_assigned_identity.user_identity.object_id
+    object_id                 = azurerm_user_assigned_identity.user_identity.principal_id
   }
 
 
@@ -58,9 +72,8 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
   }
 
   depends_on = [
-    azurerm_role_assignment.aks_network_contributor
+    azurerm_role_assignment.aks_network_contributor,
+    azurerm_role_assignment.kubelet_role
 
   ]
-
-
 }
