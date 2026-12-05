@@ -9,7 +9,3 @@ variable "resource_group_infra_name" {
 
 }
 
-variable "ci-cd_identity_id" {
-  type = string
-
-}

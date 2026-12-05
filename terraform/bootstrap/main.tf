@@ -25,7 +25,6 @@ module "acr" {
   source                        = "./modules/acr"
   resource_group_infra_location = azurerm_resource_group.resource_group.location
   resource_group_infra_name     = azurerm_resource_group.resource_group.name
-  ci-cd_identity_id             = azurerm_user_assigned_identity.bootstrap_identity.id
 
 }
 

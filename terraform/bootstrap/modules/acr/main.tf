@@ -6,10 +6,3 @@ resource "azurerm_container_registry" "acr" {
   admin_enabled       = false
 }
 
-resource "azurerm_role_assignment" "role_assignment" {
-  scope                            = azurerm_container_registry.acr.id
-  role_definition_name             = "AcrPush"
-  principal_id                     = var.ci-cd_identity_id
-  skip_service_principal_aad_check = true
-
-}
