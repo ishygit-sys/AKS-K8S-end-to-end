@@ -10,7 +10,7 @@ resource "azurerm_federated_identity_credential" "bootstrap_identity_credential"
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
   user_assigned_identity_id = azurerm_user_assigned_identity.bootstrap_identity.id
-  subject                   = "repo:ishygit-sys/AKS-K8S-end-to-end:ref:refs/heads/main"
+  subject                   = "repo:ishygit-sys@336461664/AKS-K8S-end-to-end@1472275162:ref:refs/heads/main"
 }
 
 
