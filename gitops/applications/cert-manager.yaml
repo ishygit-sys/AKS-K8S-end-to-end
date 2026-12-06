@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://jetstack.io
+    repoURL: https://charts.jetstack.io
     chart: cert-manager
     targetRevision: v1.17.1 # Or whichever version you tested earlier
     helm:
