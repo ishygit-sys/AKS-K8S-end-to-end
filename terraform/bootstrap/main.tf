@@ -31,10 +31,93 @@ resource "azurerm_role_assignment" "Storage_read_role" {
 
 resource "azurerm_role_assignment" "storage_account_reader" {
   scope                            = azurerm_storage_account.storage_account.id
+  role_definition_name             = "Storage Account Contributor"
+  principal_id                     = azurerm_user_assigned_identity.bootstrap_identity.principal_id
+  skip_service_principal_aad_check = true
+}
+
+
+resource "azurerm_role_assignment" "bootstrap_acr_reader" {
+  scope                            = module.acr.acr_container_id
   role_definition_name             = "Reader"
   principal_id                     = azurerm_user_assigned_identity.bootstrap_identity.principal_id
   skip_service_principal_aad_check = true
 }
+
+data "azurerm_subscription" "current" {}
+
+
+resource "azurerm_role_definition" "rg_creator" {
+  name        = "Resource-Group-Creator-Only"
+  scope       = data.azurerm_subscription.current.id
+  description = "Allows creating and reading resource groups without subscription-wide Contributor access"
+
+  permissions {
+    actions = [
+      "Microsoft.Resources/subscriptions/resourceGroups/read",
+      "Microsoft.Resources/subscriptions/resourceGroups/write",
+      "Microsoft.Resources/subscriptions/resourceGroups/delete",
+    ]
+    not_actions = []
+  }
+
+  assignable_scopes = [
+    data.azurerm_subscription.current.id
+  ]
+}
+
+
+resource "azurerm_role_assignment" "bootstrap_rg_creator" {
+  scope                            = data.azurerm_subscription.current.id
+  role_definition_id               = azurerm_role_definition.rg_creator.role_definition_resource_id
+  principal_id                     = azurerm_user_assigned_identity.bootstrap_identity.principal_id
+  skip_service_principal_aad_check = true
+}
+
+
+resource "azurerm_role_assignment" "bootstrap_infra_contributor" {
+  scope                            = azurerm_resource_group.resource_group.id
+  role_definition_name             = "Contributor"
+  principal_id                     = azurerm_user_assigned_identity.bootstrap_identity.principal_id
+  skip_service_principal_aad_check = true
+}
+
+
+resource "azurerm_role_definition" "pipeline_custom_role" {
+  name  = "Custom Role for CI/CD Pipeline"
+  scope = data.azurerm_subscription.current.id
+
+
+  permissions {
+    actions = [
+      "Microsoft.Resources/subscriptions/resourceGroups/*",
+      "Microsoft.Network/*",
+      "Microsoft.ManagedIdentity/*",
+      "Microsoft.ContainerService/*",
+      "Microsoft.ContainerRegistry/*",
+      "Microsoft.Storage/*",
+      "Microsoft.Authorization/roleAssignments/read",
+      "Microsoft.Authorization/roleAssignments/write",
+      "Microsoft.Authorization/roleAssignments/delete",
+    ]
+    not_actions = []
+  }
+
+  assignable_scopes = [
+    data.azurerm_subscription.current.id
+  ]
+}
+
+
+resource "azurerm_role_assignment" "pipeline_custom_role_assignment" {
+  scope              = data.azurerm_subscription.current.id
+  role_definition_id = azurerm_role_definition.pipeline_custom_role.role_definition_resource_id
+  principal_id       = azurerm_user_assigned_identity.bootstrap_identity.principal_id
+
+  skip_service_principal_aad_check = true
+}
+
+
 
 module "acr" {
   source                        = "./modules/acr"

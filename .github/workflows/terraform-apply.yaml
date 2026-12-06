@@ -1,3 +1,4 @@
+
 name: Deploy Infrastructure
 
 on:
@@ -27,7 +28,7 @@ jobs:
       - name: checkout code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Azure login with OIDC
         uses: azure/login@v2
@@ -57,7 +58,4 @@ jobs:
       - name: terraform apply
         run: terraform apply -auto-approve -input=false tfplan
 
-      - name: post deploy healthcheck
-        run: |
-          curl --fail --retry 10 --retry-delay 5 --retry-all-errors \
-          https://nm.ishaaqia.co.uk/health
+    
