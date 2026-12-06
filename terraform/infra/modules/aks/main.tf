@@ -44,10 +44,11 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
   }
 
   default_node_pool {
-    name           = "default"
-    vm_size        = "Standard_EC2as_v5"
-    node_count     = 1
-    vnet_subnet_id = var.private_subnet_id
+    name                        = "default"
+    vm_size                     = "Standard_D2s_v6"
+    node_count                  = 2
+    vnet_subnet_id              = var.private_subnet_id
+    temporary_name_for_rotation = "defaulttemp"
 
   }
 

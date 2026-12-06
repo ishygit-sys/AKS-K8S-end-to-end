@@ -14,10 +14,6 @@ spec:
     helm:
       valueFiles:
         - values.yaml               # Your Chart's values file
-      # If you want to override specific values for individual components, you can add parameters or values here
-      # parameters:
-      #   - name: app.image.tag
-      #     value: "f6"
   destination:
     server: https://kubernetes.default.svc
     namespace: faved-app   # e.g., ingress-nginx, cert-manager, or your app namespace
@@ -25,3 +21,4 @@ spec:
     automated:
       prune: true
       selfHeal: true
+   
