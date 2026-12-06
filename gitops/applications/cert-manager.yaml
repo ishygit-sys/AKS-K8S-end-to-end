@@ -1,25 +1,26 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: cert-manager         # e.g., ingress-nginx, cert-manager
-  namespace: argocd                 # ArgoCD runs in this namespace
+  name: cert-manager
+  namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "-5"  # Control deployment order
+    argocd.argoproj.io/sync-wave: "-5"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   source:
-    repoURL: https://github.com/ishygit-sys/AKS-K8S-end-to-end.git    # e.g., https://github.com/ishygit-sys/AKS-K8S-end-to-end.git
-    targetRevision: HEAD            # Or main, or a specific commit SHA
-    path: charts/faved-platform-chart   # Point to your Chart directory
+    repoURL: https://jetstack.io
+    chart: cert-manager
+    targetRevision: v1.17.1 # Or whichever version you tested earlier
     helm:
-      valueFiles:
-        - values.yaml               # Your Chart's values file
+      releaseName: cert-manager
       valuesObject:
         crds:
           enabled: true
   destination:
     server: https://kubernetes.default.svc
-    namespace: cert-manager   # e.g., ingress-nginx, cert-manager, or your app namespace
+    namespace: cert-manager
   syncPolicy:
     automated:
       prune: true
@@ -27,4 +28,5 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+
  

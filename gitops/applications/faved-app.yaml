@@ -1,22 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: faved-app         # e.g., ingress-nginx, cert-manager
-  namespace: argocd                 # ArgoCD runs in this namespace
+  name: faved-platform
+  namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "2"  # Control deployment order
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
   project: default
   source:
-    repoURL: https://github.com/ishygit-sys/AKS-K8S-end-to-end.git    # e.g., https://github.com/ishygit-sys/AKS-K8S-end-to-end.git
-    targetRevision: HEAD            # Or main, or a specific commit SHA
-    path: charts/faved-platform-chart   # Point to your Chart directory
+    repoURL: https://github.com/ishygit-sys/AKS-K8S-end-to-end.git
+    targetRevision: HEAD
+    path: charts/faved-platform-chart
     helm:
+      releaseName: faved-platform
       valueFiles:
-        - values.yaml               # Your Chart's values file
+        - values.yaml
   destination:
     server: https://kubernetes.default.svc
-    namespace: faved-app   # e.g., ingress-nginx, cert-manager, or your app namespace
+    namespace: default # Use the same namespace you used when testing helm install manually
   syncPolicy:
     automated:
       prune: true
@@ -25,4 +28,3 @@ spec:
       - CreateNamespace=true
       - ServerSideApply=true
       - SkipDryRunOnMissingResource=true
-   
