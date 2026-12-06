@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager         # e.g., ingress-nginx, cert-manager
+  namespace: argocd                 # ArgoCD runs in this namespace
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"  # Control deployment order
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ishygit-sys/AKS-K8S-end-to-end.git    # e.g., https://github.com/ishygit-sys/AKS-K8S-end-to-end.git
+    targetRevision: HEAD            # Or main, or a specific commit SHA
+    path: charts/faved-platform-chart   # Point to your Chart directory
+    helm:
+      valueFiles:
+        - values.yaml               # Your Chart's values file
+      # If you want to override specific values for individual components, you can add parameters or values here
+      # parameters:
+      #   - name: app.image.tag
+      #     value: "f6"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager   # e.g., ingress-nginx, cert-manager, or your app namespace
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
