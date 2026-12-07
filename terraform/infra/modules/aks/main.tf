@@ -58,7 +58,6 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
     object_id                 = azurerm_user_assigned_identity.user_identity.principal_id
   }
 
-
   network_profile {
     network_plugin    = "azure"
     load_balancer_sku = "standard"
@@ -72,9 +71,21 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
     mode = "Manual"
   }
 
+  oidc_issuer_enabled       = true
+  workload_identity_enabled = true
+
   depends_on = [
     azurerm_role_assignment.aks_network_contributor,
     azurerm_role_assignment.kubelet_role
 
   ]
+}
+
+
+resource "azurerm_federated_identity_credential" "external_secrets" {
+  name                      = "fic-external-secrets"
+  user_assigned_identity_id = azurerm_user_assigned_identity.user_identity.id
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = azurerm_kubernetes_cluster.aks_k8s_cluster.oidc_issuer_url
+  subject                   = "system:serviceaccount:external-secrets:external-secrets"
 }
