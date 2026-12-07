@@ -82,8 +82,8 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
 }
 
 
-resource "azurerm_federated_identity_credential" "external_secrets" {
-  name                      = "fic-external-secrets"
+resource "azurerm_federated_identity_credential" "eso_federated" {
+  name                      = "eso-federated-credential"
   user_assigned_identity_id = azurerm_user_assigned_identity.user_identity.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = azurerm_kubernetes_cluster.aks_k8s_cluster.oidc_issuer_url
