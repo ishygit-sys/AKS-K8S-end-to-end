@@ -12,7 +12,7 @@ app:
   replicaCount: 1
   image:
     repository: "acrfavednm2026.azurecr.io/faved"
-    tag: "566ed32b5055d8fdaf049100432990beab16ca62"
+    tag: "f6"
     pullPolicy: IfNotPresent
   port: 8080
   host: "nm.ishaaqia.co.uk"
