@@ -89,3 +89,10 @@ resource "azurerm_federated_identity_credential" "eso_federated" {
   issuer                    = azurerm_kubernetes_cluster.aks_k8s_cluster.oidc_issuer_url
   subject                   = "system:serviceaccount:external-secrets:external-secrets"
 }
+
+
+resource "azurerm_role_assignment" "aks_kv_secrets_user" {
+  scope                = var.key_vault_id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.user_identity.principal_id
+}

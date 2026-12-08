@@ -3,3 +3,6 @@ output "Kubelet_object_id" {
 
 }
 
+output "user_identity_client_id" {
+  value = azurerm_user_assigned_identity.user_identity.client_id
+}

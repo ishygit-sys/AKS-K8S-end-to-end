@@ -24,3 +24,9 @@ variable "acr_id" {
   type        = string
   description = "The resource ID of the Azure Container Registry"
 }
+
+
+variable "key_vault_id" {
+  type        = string
+  description = "The resource ID of the Azure Key Vault storing Cloudflare secrets"
+}
