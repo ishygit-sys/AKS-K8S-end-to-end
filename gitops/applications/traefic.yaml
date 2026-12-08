@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.io
+    repoURL: https://helm.traefik.io/traefik
     chart: traefik
     targetRevision: 34.4.1
     helm:
@@ -39,7 +39,7 @@ spec:
           prometheus:
             enabled: true
   destination:
-    server: https://default.svc
+    server: https://kubernetes.default.svc
     namespace: traefik
   syncPolicy:
     automated:
