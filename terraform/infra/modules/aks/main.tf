@@ -1,22 +1,19 @@
 resource "azurerm_role_assignment" "aks_network_contributor" {
   scope                = var.private_subnet_id
   role_definition_name = "Network Contributor"
-  principal_id         = azurerm_user_assigned_identity.user_identity.principal_id
+  principal_id         = data.azurerm_user_assigned_identity.user_identity.principal_id
 }
 
-
-
-
-resource "azurerm_user_assigned_identity" "user_identity" {
-  location            = var.resource_group_infra_location
+data "azurerm_user_assigned_identity" "user_identity" {
   name                = "user-identity"
-  resource_group_name = var.resource_group_infra_name
+  resource_group_name = "rg-tfstate-nm"
 }
+
 
 resource "azurerm_role_assignment" "kubelet_role" {
-  scope                = azurerm_user_assigned_identity.user_identity.id
+  scope                = data.azurerm_user_assigned_identity.user_identity.id
   role_definition_name = "Managed Identity Operator"
-  principal_id         = azurerm_user_assigned_identity.user_identity.principal_id
+  principal_id         = data.azurerm_user_assigned_identity.user_identity.principal_id
 
 }
 
@@ -24,7 +21,7 @@ resource "azurerm_role_assignment" "kubelet_role" {
 resource "azurerm_role_assignment" "aks_acr_pull" {
   scope                = var.acr_id
   role_definition_name = "AcrPull"
-  principal_id         = azurerm_user_assigned_identity.user_identity.principal_id
+  principal_id         = data.azurerm_user_assigned_identity.user_identity.principal_id
 }
 
 
@@ -39,7 +36,7 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
 
   identity {
     type         = "UserAssigned"
-    identity_ids = [azurerm_user_assigned_identity.user_identity.id]
+    identity_ids = [data.azurerm_user_assigned_identity.user_identity.id]
 
   }
 
@@ -53,9 +50,9 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
   }
 
   kubelet_identity {
-    user_assigned_identity_id = azurerm_user_assigned_identity.user_identity.id
-    client_id                 = azurerm_user_assigned_identity.user_identity.client_id
-    object_id                 = azurerm_user_assigned_identity.user_identity.principal_id
+    user_assigned_identity_id = data.azurerm_user_assigned_identity.user_identity.id
+    client_id                 = data.azurerm_user_assigned_identity.user_identity.client_id
+    object_id                 = data.azurerm_user_assigned_identity.user_identity.principal_id
   }
 
   network_profile {
@@ -84,7 +81,7 @@ resource "azurerm_kubernetes_cluster" "aks_k8s_cluster" {
 
 resource "azurerm_federated_identity_credential" "eso_federated" {
   name                      = "eso-federated-credential"
-  user_assigned_identity_id = azurerm_user_assigned_identity.user_identity.id
+  user_assigned_identity_id = data.azurerm_user_assigned_identity.user_identity.id
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = azurerm_kubernetes_cluster.aks_k8s_cluster.oidc_issuer_url
   subject                   = "system:serviceaccount:external-secrets:external-secrets"
@@ -94,5 +91,5 @@ resource "azurerm_federated_identity_credential" "eso_federated" {
 resource "azurerm_role_assignment" "aks_kv_secrets_user" {
   scope                = var.key_vault_id
   role_definition_name = "Key Vault Secrets User"
-  principal_id         = azurerm_user_assigned_identity.user_identity.principal_id
+  principal_id         = data.azurerm_user_assigned_identity.user_identity.principal_id
 }
