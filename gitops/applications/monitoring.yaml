@@ -35,15 +35,19 @@ spec:
                       storage: 20Gi
         grafana:
           enabled: true
+          grafana.ini:
+            server:
+              root_url: "https://grafana.nm.ishaaqia.co.uk/"
+              serve_from_sub_path: false
           ingress:
             enabled: true
             ingressClassName: traefik
             annotations:
-              cert-manager.io/cluster-issuer: letsencrypt-cloudflare  
+              cert-manager.io/cluster-issuer: letsencrypt-cloudflare
               traefik.ingress.kubernetes.io/router.entrypoints: websecure
               traefik.ingress.kubernetes.io/router.tls: "true"
             hosts:
-              - grafana.nm.ishaaqia.co.uk  
+              - grafana.nm.ishaaqia.co.uk
             tls:
               - secretName: grafana-tls
                 hosts:
