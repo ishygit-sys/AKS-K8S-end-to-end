@@ -5,6 +5,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-cloudflare" 
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   ingressClassName: nginx                               
   tls:
