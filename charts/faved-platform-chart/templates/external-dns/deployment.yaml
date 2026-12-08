@@ -6,6 +6,8 @@ metadata:
   labels:
     app: external-dns
     release: {{ .Release.Name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   strategy:
     type: Recreate
