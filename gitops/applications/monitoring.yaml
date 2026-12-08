@@ -22,7 +22,7 @@ spec:
             resources:
               requests:
                 cpu: 100m
-                memory: 512Mi
+                memory: 512i
               limits:
                 memory: 1Gi
             storageSpec:
@@ -35,6 +35,13 @@ spec:
                       storage: 20Gi
         grafana:
           enabled: true
+          resources:
+          requests:
+            cpu: 250m
+            memory: 256Mi
+          limits:
+            cpu: 1000m
+            memory: 768Mi
           grafana.ini:
             server:
               root_url: "https://grafana.nm.ishaaqia.co.uk/"
@@ -55,8 +62,8 @@ spec:
         prometheusOperator:
           resources:
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 250m
+              memory: 256Mi
         kubeStateMetrics:
           enabled: true
         nodeExporter:
