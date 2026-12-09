@@ -58,4 +58,29 @@ jobs:
       - name: terraform apply
         run: terraform apply -auto-approve -input=false tfplan
 
+
+
+      - name: Get AKS Credentials
+        run: |
+          az aks get-credentials \
+            --resource-group rg-tfstate-infra \
+            --name aks-k8s-cluster \
+            --overwrite-existing
+
+
+      - name: Bootstrap Argo CD & Root Application
+        run: |
+          helm upgrade --install argocd oci://ghcr.io/argoproj/argo-helm/argo-cd \
+            --version 7.8.2 \
+            --namespace argocd \
+            --create-namespace \
+            --set crds.install=true \
+            --set dex.enabled=false \
+            --set notifications.enabled=false \
+            --wait \
+            --timeout 10m
+
+          kubectl apply -f gitops/root-app.yaml
+
+
     
