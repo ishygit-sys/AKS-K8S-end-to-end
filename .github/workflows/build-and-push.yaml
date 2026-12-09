@@ -84,3 +84,15 @@ jobs:
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "Captured digest: $DIGEST"
       
+      - name: Update Digest in GitOps Values
+        run: |
+          DIGEST="${{ steps.digest.outputs.digest }}"
+          REPO="${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}"
+    
+          yq -i ".app.image.digest = \"$DIGEST\"" charts/faved-platform-chart/values.yaml
+    
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add charts/faved-platform-chart/values.yaml
+          git commit -m "ci: promote faved@$DIGEST" || echo "No changes to commit"
+          git push
