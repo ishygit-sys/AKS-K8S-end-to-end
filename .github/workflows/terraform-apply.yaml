@@ -77,9 +77,10 @@ jobs:
             --set crds.install=true \
             --set dex.enabled=false \
             --set notifications.enabled=false \
+            --atomic \
             --wait \
             --timeout 10m
-
+          kubectl -n argocd rollout status deployment/argocd-server --timeout=120s
           kubectl apply -f gitops/root-app.yaml
 
 
