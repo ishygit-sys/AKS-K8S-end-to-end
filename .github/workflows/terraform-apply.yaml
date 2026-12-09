@@ -52,6 +52,16 @@ jobs:
       - name: terraform validate
         run: terraform validate
 
+      - name: Checkov IaC Scan
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: terraform/
+          framework: terraform
+          output_format: cli,sarif
+          output_file_path: console,checkov.sarif
+          soft_fail: false
+
+
       - name: terraform plan
         run: terraform plan -out=tfplan -input=false
 
@@ -82,6 +92,25 @@ jobs:
             --timeout 10m
           kubectl -n argocd rollout status deployment/argocd-server --timeout=120s
           kubectl apply -f gitops/root-app.yaml
+
+
+
+
+      - name: Wait for ArgoCD Sync and Health
+        run: |
+          ARGOCD_PASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)
+
+          kubectl -n argocd port-forward svc/argocd-server 8080:443 &
+          sleep 5
+
+          argocd login localhost:8080 --username admin --password "$ARGOCD_PASSWORD" --insecure --grpc-web
+    
+           argocd app wait faved-platform --sync --health --timeout 300
+
+      - name: Verify Faved Health Endpoint
+        run: |
+         curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors \
+         https://nm.ishaaqia.co.uk/health
 
 
     

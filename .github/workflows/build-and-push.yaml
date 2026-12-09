@@ -34,6 +34,18 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
+
+
+      - name: Trivy Filesystem Scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy-fs.sarif
+          severity: CRITICAL,HIGH
+          exit-code: '1'
+ 
       - name: Build image
         run: |
           docker build -t $ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG .
@@ -47,6 +59,14 @@ jobs:
           severity: 'CRITICAL,HIGH'
           ignore-unfixed: 'true'
 
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign Image with Cosign
+        run: |
+          cosign sign --yes <ACR>.azurecr.io/faved@${{ steps.build.outputs.digest }}
+
       - name: Login to ACR
         run: |
           az acr login --name ${{ env.ACR_NAME }}
@@ -55,4 +75,12 @@ jobs:
         run: |
           az acr login --name $ACR_NAME
           docker push $ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG
+
+
+      - name: Capture Image Digest
+        id: digest
+        run: |
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG | cut -d'@' -f2)
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Captured digest: $DIGEST"
       

@@ -1,0 +1,13 @@
+
+framework:
+  - terraform
+
+skip-path:
+  - .terraform/
+  - "**/.git"
+
+soft-fail: false  
+
+compact: true
+output:
+  - cli
