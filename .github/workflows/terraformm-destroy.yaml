@@ -1,0 +1,53 @@
+name: Destroy Infrastructure
+
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type DESTROY_INFRA to confirm'
+        required: True
+        type: string
+      description: 'Which stack to destroy'
+      required: true
+      type: choice
+      options:
+        - infra
+        - bootstrap
+
+permissions:
+  id-token: write
+  contents: read
+
+
+jobs:
+  destroy:
+    if: ${{ github.event.inputs.confirm == 'DESTROY_INFRA' }}
+    runs-on: ubuntu-latest
+    defaults:
+        run:
+          working-directory: ./terraform/${{ github.event.inputs.stage }}
+
+    steps:
+      - name: checkout repo content
+        uses: actions/checkout@v4
+
+
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Destroy
+        run: terraform destroy -auto-approve -input=false
