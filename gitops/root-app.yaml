@@ -10,11 +10,11 @@ spec:
   source:
     repoURL: https://github.com/ishygit-sys/AKS-K8S-end-to-end.git
     targetRevision: HEAD
-    path: gitops/applications   # Key: points to the directory containing all child app YAMLs
+    path: gitops/applications   
   destination:
     server: https://kubernetes.default.svc
-    namespace: argocd           # Child apps themselves are created in the argocd namespace
+    namespace: argocd           
   syncPolicy:
     automated:
-      prune: true               # Delete child apps from cluster when removed from Git
-      selfHeal: true            # Automatically correct manual drift
+      prune: true               
+      selfHeal: true            

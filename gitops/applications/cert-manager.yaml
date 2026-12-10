@@ -12,7 +12,7 @@ spec:
   source:
     repoURL: https://charts.jetstack.io
     chart: cert-manager
-    targetRevision: v1.17.1 # Or whichever version you tested earlier
+    targetRevision: v1.17.1 
     helm:
       releaseName: cert-manager
       valuesObject:
