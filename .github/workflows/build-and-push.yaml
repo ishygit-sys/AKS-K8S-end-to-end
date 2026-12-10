@@ -1,4 +1,4 @@
-name: Build, Scan , Push to ACR
+name: Build, Scan, Push to ACR
 
 on: 
   workflow_dispatch:
@@ -11,14 +11,13 @@ on:
       - '.dockerignore'
 
 permissions:
-  contents: read
-  id-token: write
+  contents: write  
+  id-token: write  
 
 env:
   ACR_NAME: acrfavednm2026
   IMAGE_NAME: faved
   IMAGE_TAG: ${{ github.sha }}
-
 
 jobs:
   build-scan-push:
@@ -34,8 +33,6 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-
-
       - name: Trivy Filesystem Scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
@@ -46,27 +43,20 @@ jobs:
           output: trivy-fs.sarif
           severity: CRITICAL,HIGH
           exit-code: '1'
- 
+
       - name: Build image
+        id: build
         run: |
           docker build -t $ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG .
 
-      - name: Trivy Scan
+      - name: Trivy Image Scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         with:
-          image-ref: 'acrfavednm2026.azurecr.io/faved:${{ github.sha }}'
+          image-ref: '${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}'
           format: 'table'
           exit-code: '1'
           severity: 'CRITICAL,HIGH'
           ignore-unfixed: 'true'
-
-
-      - name: Install Cosign
-        uses: sigstore/cosign-installer@v3
-
-      - name: Sign Image with Cosign
-        run: |
-          cosign sign --yes acrfavednm2026.azurecr.io/faved@${{ steps.build.outputs.digest }}
 
       - name: Login to ACR
         run: |
@@ -74,24 +64,32 @@ jobs:
 
       - name: Push To ACR
         run: |
-          az acr login --name $ACR_NAME
-          docker push $ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG
-
+          docker push ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
 
       - name: Capture Image Digest
         id: digest
         run: |
-          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $ACR_NAME.azurecr.io/$IMAGE_NAME:$IMAGE_TAG | cut -d'@' -f2)
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }} | cut -d'@' -f2)
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "Captured digest: $DIGEST"
-      
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign Image with Cosign
+        env:
+          IMAGE_DIGEST: ${{ steps.digest.outputs.digest }}
+        run: |
+          if [ -z "$IMAGE_DIGEST" ]; then
+            echo "ERROR: Digest is empty. Push may have failed."
+            exit 1
+          fi
+          cosign sign --yes ${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}@${IMAGE_DIGEST}
+
       - name: Update Digest in GitOps Values
         run: |
           DIGEST="${{ steps.digest.outputs.digest }}"
-          REPO="${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}"
-    
           yq -i ".app.image.digest = \"$DIGEST\"" charts/faved-platform-chart/values.yaml
-    
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add charts/faved-platform-chart/values.yaml
