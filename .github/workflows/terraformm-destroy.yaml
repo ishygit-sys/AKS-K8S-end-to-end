@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: 'Type DESTROY_INFRA to confirm'
+        description: 'Type DESTROY to confirm'
         required: true
         type: string
       stage:
@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   destroy:
-    if: ${{ github.event.inputs.confirm == 'DESTROY_INFRA' }}
+    if: ${{ github.event.inputs.confirm == 'DESTROY' }}
     runs-on: ubuntu-latest
     defaults:
         run:
