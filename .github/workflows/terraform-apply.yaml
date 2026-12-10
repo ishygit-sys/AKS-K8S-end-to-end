@@ -75,17 +75,23 @@ jobs:
             --namespace argocd \
             --create-namespace \
             -f gitops/applications/argocd-values.yaml \
-            kubectl annotate application root-app -n argocd argocd.argoproj.io/refresh=hard --overwrite \
-            sleep 5
-            kubectl annotate application -n argocd --all argocd.argoproj.io/refresh=hard --overwrite \
             --set crds.install=true \
             --set dex.enabled=false \
             --set notifications.enabled=false \
             --atomic \
             --wait \
             --timeout 10m
+            
           kubectl -n argocd rollout status deployment/argocd-server --timeout=120s
           kubectl apply -f gitops/root-app.yaml
+    
+          kubectl -n argocd rollout status deployment/argocd-server --timeout=120s
+          kubectl apply -f gitops/root-app.yaml
+
+          kubectl annotate application root-app -n argocd argocd.argoproj.io/refresh=hard --overwrite
+          sleep 5
+          kubectl annotate application -n argocd --all argocd.argoproj.io/refresh=hard --overwrite
+
         working-directory: ${{ github.workspace }}
 
       - name: Install ArgoCD CLI
