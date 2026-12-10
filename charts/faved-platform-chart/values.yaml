@@ -7,12 +7,11 @@ ingressNginx:
     name: nginx
   service:
     type: LoadBalancer
-
 app:
   replicaCount: 1
   image:
     repository: "acrfavednm2026.azurecr.io/faved"
-    digest: "sha256:abc123..."
+    digest: "sha256:88f10e8d7d609d6382aa3944fe91030dbabc802bca23b748b261616c05d4baeb"
     pullPolicy: IfNotPresent
   port: 8080
   host: "nm.ishaaqia.co.uk"
