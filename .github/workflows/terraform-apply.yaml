@@ -82,6 +82,7 @@ jobs:
             --timeout 10m
           kubectl -n argocd rollout status deployment/argocd-server --timeout=120s
           kubectl apply -f gitops/root-app.yaml
+        working-directory: ${{ github.workspace }}
 
 
 
