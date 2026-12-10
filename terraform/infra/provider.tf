@@ -4,8 +4,10 @@ provider "azurerm" {
       prevent_deletion_if_contains_resources = false
     }
   }
-  subscription_id = var.subscription_id
+  subscription_id     = var.subscription_id
+  storage_use_azuread = true
 }
+
 
 
 terraform {
@@ -14,7 +16,7 @@ terraform {
     storage_account_name = "sttfstatenm2026"
     container_name       = "tfstate"
     key                  = "faved-aks/infra.tfstate"
-
+    use_azuread_auth     = true
   }
 }
 

@@ -6,14 +6,15 @@ on:
     inputs:
       confirm:
         description: 'Type DESTROY_INFRA to confirm'
-        required: True
+        required: true
         type: string
-      description: 'Which stack to destroy'
-      required: true
-      type: choice
-      options:
-        - infra
-        - bootstrap
+      stage:
+        description: 'Which stack to destroy'
+        required: true
+        type: choice
+        options:
+          - infra
+          - bootstrap
 
 permissions:
   id-token: write
