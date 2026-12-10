@@ -74,7 +74,7 @@ jobs:
             --version 7.8.2 \
             --namespace argocd \
             --create-namespace \
-            -f gitops/argocd-values.yaml \
+            -f gitops/applications/argocd-values.yaml \
             --set crds.install=true \
             --set dex.enabled=false \
             --set notifications.enabled=false \
