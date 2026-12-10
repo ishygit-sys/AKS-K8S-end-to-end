@@ -5,7 +5,7 @@ WORKDIR /app
 
 COPY app/frontend/package*.json ./
 
-RUN npm ci 
+RUN npm ci --include=dev 
 
 COPY  app/frontend ./
 
