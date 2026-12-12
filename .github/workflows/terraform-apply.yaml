@@ -4,7 +4,7 @@ name: Deploy Infrastructure
 on:
   workflow_dispatch:
   workflow_run:
-    workflows: ["Build, Scan , Push to ACR"]
+    workflows: ["Build, Scan, Push to ACR"]
     types:
       - completed
     branches:
