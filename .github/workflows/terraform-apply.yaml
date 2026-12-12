@@ -83,6 +83,8 @@ jobs:
             --wait \
             --timeout 10m
 
+          kubectl apply -f gitops/root-app.yaml
+
         working-directory: ${{ github.workspace }}
 
       - name: Install ArgoCD CLI
