@@ -72,7 +72,7 @@ jobs:
       - name: Bootstrap Argo CD & Root Application
         run: |
           helm upgrade --install argocd oci://ghcr.io/argoproj/argo-helm/argo-cd \
-            --version 7.8.2 \
+            --version 10.20.9 \
             --namespace argocd \
             --create-namespace \
             -f terraform/bootstrap/argocd-values.yaml \
