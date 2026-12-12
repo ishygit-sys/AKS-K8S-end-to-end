@@ -1,24 +1,26 @@
-apiVersion: argoproj.io/v1alpha1
-kind: Application
+apiVersion: batch/v1
+kind: Job
 metadata:
-  name: eso-webhook-wait
-  namespace: argocd
+  name: wait-for-eso-webhook
+  namespace: external-secrets
   annotations:
-    argocd.argoproj.io/sync-wave: "0"
-  finalizers:
-    - resources-finalizer.argocd.argoproj.io
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
 spec:
-  project: default
-  source:
-    repoURL: https://github.com/ishygit-sys/AKS-K8S-end-to-end.git
-    targetRevision: HEAD
-    path: gitops/eso-webhook-wait
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: external-secrets
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: wait
+          image: bitnami/kubectl:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              echo "Waiting for External Secrets webhook endpoint..."
+              until kubectl get endpoints external-secrets-webhook -n external-secrets \
+                -o jsonpath='{.subsets[0].addresses[0].ip}' 2>/dev/null | grep -q .; do
+                echo "Endpoint not ready, retrying in 5s..."
+                sleep 5
+              done
+              echo "Webhook endpoint is ready!"
