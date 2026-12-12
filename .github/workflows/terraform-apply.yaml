@@ -75,7 +75,7 @@ jobs:
             --version 7.8.2 \
             --namespace argocd \
             --create-namespace \
-            -f bootstrap/argocd-values.yaml \
+            -f terraform/bootstrap/argocd-values.yaml \
             --set crds.install=true \
             --set dex.enabled=false \
             --set notifications.enabled=false \
