@@ -28,7 +28,7 @@ jobs:
       - name: checkout code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: main
           
 
       - name: Azure login with OIDC
@@ -102,7 +102,7 @@ jobs:
           argocd login localhost:8080 --username admin --password "$ARGOCD_PASSWORD" --insecure --grpc-web
     
           ./scripts/wait-for-argocd-app.sh faved-platform
-          
+
         working-directory: ${{ github.workspace }}
 
       - name: Verify Faved Health Endpoint
