@@ -34,12 +34,14 @@ spec:
     - group: admissionregistration.k8s.io
       kind: ValidatingWebhookConfiguration
       name: cert-manager-webhook
-      managedFieldsManagers:
-        - cert-manager-cainjector
+      jqPathExpressions:
+        - .webhooks[].clientConfig.caBundle
+        - .webhooks[].namespaceSelector
     - group: admissionregistration.k8s.io
       kind: MutatingWebhookConfiguration
       name: cert-manager-webhook
-      managedFieldsManagers:
-        - cert-manager-cainjector
+      jqPathExpressions:
+        - .webhooks[].clientConfig.caBundle
+        - .webhooks[].namespaceSelector
 
  
