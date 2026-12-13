@@ -107,6 +107,12 @@ jobs:
 
         working-directory: ${{ github.workspace }}
 
+
+      - name: Wait for TLS Certificate to be Ready
+        run: |
+          kubectl wait --for=condition=Ready certificate/nm-app-tls -n default --timeout=300s
+        working-directory: ${{ github.workspace }}
+
       - name: Verify Faved Health Endpoint
         run: |
          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors \
