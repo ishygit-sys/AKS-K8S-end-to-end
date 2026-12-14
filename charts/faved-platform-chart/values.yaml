@@ -11,7 +11,7 @@ app:
   replicaCount: 1
   image:
     repository: "acrfavednm2026.azurecr.io/faved"
-    digest: "sha256:f071a30c3848b83d00d835a1a081e51c2a0fb48d8c5a0d3dffcd0e3874412cfc"
+    digest: "sha256:5e7cab069cb01603b490fb06c70b53056a51e42ba3a81619c8be0a02deed73c3"
     pullPolicy: IfNotPresent
   port: 8080
   host: "nm.ishaaqia.co.uk"
